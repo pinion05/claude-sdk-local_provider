@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude SDK Local Provider</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+        
+        .description {
+            color: #666;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+            line-height: 1.6;
+        }
+        
+        .status-section {
+            background: #f7f7f7;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .status-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .status-value {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        
+        .status-online {
+            background: #10b981;
+            color: white;
+        }
+        
+        .status-offline {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .endpoints-section {
+            margin-top: 30px;
+        }
+        
+        .endpoints-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .endpoint {
+            background: #f0f9ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+        
+        .endpoint-method {
+            display: inline-block;
+            background: #3b82f6;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 5px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        
+        .endpoint-path {
+            font-family: 'Courier New', monospace;
+            color: #1e293b;
+            font-weight: 500;
+        }
+        
+        .endpoint-description {
+            color: #64748b;
+            margin-top: 8px;
+            font-size: 0.95em;
+        }
+        
+        .test-button {
+            display: block;
+            width: 200px;
+            margin: 40px auto 0;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .test-button:active {
+            transform: translateY(0);
+        }
+        
+        #test-result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        #test-result.error {
+            background: #fef2f2;
+            border-color: #fca5a5;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .description {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Claude SDK Local Provider</h1>
+        <p class="description">
+            로컬 환경에서 Claude AI SDK를 제공하는 서버입니다.<br>
+            Express 기반으로 구축되어 안정적인 API 서비스를 제공합니다.
+        </p>
+        
+        <div class="status-section">
+            <div class="status-item">
+                <span class="status-label">서버 상태</span>
+                <span class="status-value" id="server-status">확인 중...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">포트</span>
+                <span class="status-value" style="background: #6366f1; color: white;">3000</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">버전</span>
+                <span class="status-value" style="background: #8b5cf6; color: white;">1.0.0</span>
+            </div>
+        </div>
+        
+        <div class="endpoints-section">
+            <h2 class="endpoints-title">📋 API Endpoints</h2>
+            
+            <div class="endpoint">
+                <span class="endpoint-method">GET</span>
+                <span class="endpoint-path">/</span>
+                <div class="endpoint-description">서버 상태 및 정보 확인</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="endpoint-method">POST</span>
+                <span class="endpoint-path">/api/session</span>
+                <div class="endpoint-description">새로운 세션 생성</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="endpoint-method">POST</span>
+                <span class="endpoint-path">/api/message</span>
+                <div class="endpoint-description">Claude AI와 메시지 교환</div>
+            </div>
+            
+            <div class="endpoint">
+                <span class="endpoint-method">GET</span>
+                <span class="endpoint-path">/api/sessions</span>
+                <div class="endpoint-description">활성 세션 목록 조회</div>
+            </div>
+        </div>
+        
+        <button class="test-button" onclick="testServer()">서버 테스트</button>
+        <div id="test-result"></div>
+    </div>
+    
+    <script>
+        async function checkServerStatus() {
+            const statusEl = document.getElementById('server-status');
+            try {
+                const response = await fetch('http://localhost:3000/', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    statusEl.textContent = '온라인';
+                    statusEl.className = 'status-value status-online';
+                } else {
+                    statusEl.textContent = '오프라인';
+                    statusEl.className = 'status-value status-offline';
+                }
+            } catch (error) {
+                statusEl.textContent = '오프라인';
+                statusEl.className = 'status-value status-offline';
+            }
+        }
+        
+        async function testServer() {
+            const resultEl = document.getElementById('test-result');
+            resultEl.style.display = 'block';
+            resultEl.className = '';
+            resultEl.innerHTML = '테스트 중...';
+            
+            try {
+                const response = await fetch('http://localhost:3000/', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    resultEl.innerHTML = `
+                        <strong>✅ 서버 연결 성공!</strong><br>
+                        응답: ${JSON.stringify(data, null, 2)}
+                    `;
+                } else {
+                    throw new Error('서버 응답 오류');
+                }
+            } catch (error) {
+                resultEl.className = 'error';
+                resultEl.innerHTML = `
+                    <strong>❌ 서버 연결 실패</strong><br>
+                    서버가 실행 중인지 확인해주세요.<br>
+                    <code>npm start</code> 또는 <code>node server.js</code>
+                `;
+            }
+        }
+        
+        // 페이지 로드 시 서버 상태 확인
+        checkServerStatus();
+        // 5초마다 서버 상태 확인
+        setInterval(checkServerStatus, 5000);
+    </script>
+</body>
+</html>
